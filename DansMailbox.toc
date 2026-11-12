@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: Dan's Mailbox
+## Notes: Mailbox helpers for WoW Forever: tick several mails to take or return at once, a contacts list with your alts, a gold tally, automatic gold subjects and trade blocking at the mailbox.
+## Author: Daniel
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Letter_15
+## Category: Inventory
+## Category-deDE: Inventar
+## Category-frFR: Inventaire
+## Category-esES: Inventario
+## Category-esMX: Inventario
+## SavedVariables: DansMailboxDB
+
+Core.lua
+Inbox.lua
+Contacts.lua
+Gold.lua
+Trades.lua
+Options.lua
