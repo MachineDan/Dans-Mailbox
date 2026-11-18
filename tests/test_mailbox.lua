@@ -137,6 +137,34 @@ SendMailMoney.onValueChangedFunc = function() end
 function MoneyInputFrame_GetCopper() return moneyInput end
 function SendMailRadioButton_OnClick(i) SendMailSendMoneyButton.checked = (i == 1) end
 function SendMailFrame_SendMail() end
+-- Attachments on the send tab, and Blizzard's own subject logic from SendMailFrame_Update (Forever source)
+ATTACHMENTS_MAX_SEND = 12
+local sendItems = {} -- [slot] = { name, count }
+function HasSendMailItem(i) return sendItems[i] ~= nil end
+SendMailFrame.previousItem = ""
+function SendMailFrame_Update()
+    local itemCount, itemTitle = 0, nil
+    for i = 1, ATTACHMENTS_MAX_SEND do
+        local it = sendItems[i]
+        if it then
+            itemCount = itemCount + 1
+            if not itemTitle and it[1] then
+                itemTitle = it[2] <= 1 and it[1] or (it[1] .. " (" .. it[2] .. ")")
+            end
+        end
+    end
+    if itemCount > 0 then
+        if SendMailSubjectEditBox:GetText() == "" or SendMailSubjectEditBox:GetText() == SendMailFrame.previousItem then
+            itemTitle = itemTitle or ""
+            SendMailSubjectEditBox:SetText(itemTitle)
+            SendMailFrame.previousItem = itemTitle
+        end
+    else
+        if SendMailSubjectEditBox:GetText() == SendMailFrame.previousItem then SendMailSubjectEditBox:SetText("") end
+        SendMailFrame.previousItem = ""
+        SendMailRadioButton_OnClick(1)
+    end
+end
 for i = 1, 7 do
     NewFrame("MailItem" .. i)
     local b = NewFrame("MailItem" .. i .. "Button")
@@ -295,6 +323,30 @@ SendMailRadioButton_OnClick(2) -- COD
 SendMailMoney.onValueChangedFunc()
 Expect(SendMailSubjectEditBox.text == "", "no gold subject for COD")
 SendMailRadioButton_OnClick(1)
+
+-- An attached item names the mail, even after gold wrote the subject ------------------------------
+SendMailSubjectEditBox.text = ""
+moneyInput = 255000
+SendMailMoney.onValueChangedFunc()
+Expect(SendMailSubjectEditBox.text == "25g 50s", "gold first: amount as subject")
+sendItems[1] = { "Linen Cloth", 20 }
+SendMailFrame_Update()
+Expect(SendMailSubjectEditBox.text == "Linen Cloth (20)", "item dropped after gold names the mail, got " .. SendMailSubjectEditBox.text)
+moneyInput = 300000
+SendMailMoney.onValueChangedFunc()
+Expect(SendMailSubjectEditBox.text == "Linen Cloth (20)", "changing the gold keeps the item name")
+sendItems[1] = nil
+SendMailFrame_Update()
+Expect(SendMailSubjectEditBox.text == "30g", "item taken back: gold subject returns, got " .. SendMailSubjectEditBox.text)
+SendMailSubjectEditBox.text = "Rent"
+sendItems[1] = { "Copper Ore", 1 }
+SendMailFrame_Update()
+Expect(SendMailSubjectEditBox.text == "Rent", "a typed subject stays when an item is dropped")
+sendItems[1] = nil
+SendMailFrame_Update()
+moneyInput = 0
+SendMailSubjectEditBox.text = ""
+SendMailMoney.onValueChangedFunc()
 
 -- Gold tally and trades on leaving ---------------------------------------------------------------
 money = money + 300

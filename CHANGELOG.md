@@ -9,7 +9,7 @@ First release of **Dan's Mailbox**: mailbox helpers for WoW Forever.
 - **Ctrl-click to return** a mail straight to its sender.
 - **Contacts button** next to the To: field: your alts (class colored, with level), the last 10 people you mailed, friends and guild.
 - **Gold collected:** chat says how much gold you picked up when you leave the mailbox.
-- **Gold subject:** an empty subject is filled with the gold you're sending, like `25g 50s`.
+- **Gold subject:** an empty subject is filled with the gold you're sending, like `25g 50s`. Dropping an item in still names the mail after the item, even if you typed the gold first.
 - **Block trades at the mailbox,** restored when you leave.
 - Alts from Postal's contact list are imported once.
 - An options page in **Esc → Options → AddOns → Dan's Mailbox** (or `/dmb`), plus `/dmb status` and `/dmb reset`.

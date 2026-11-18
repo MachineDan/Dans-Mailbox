@@ -1,6 +1,7 @@
 -- Dan's Mailbox: gold
 --   Gold tally    say how much gold you collected when you leave the mailbox
 --   Gold subject  sending gold with an empty subject writes the amount as the subject
+--                 (an attached item's name wins, as in Blizzard's own mail UI)
 local _, ns = ...
 
 ---------------------------------------------------------------------------
@@ -61,10 +62,28 @@ end
 
 local written -- the subject we wrote last, so only our own text is ever replaced
 
+local function HasAttachment()
+    for i = 1, ATTACHMENTS_MAX_SEND or 12 do
+        if HasSendMailItem(i) then return true end
+    end
+    return false
+end
+
 local function UpdateSubject()
     if not Subject:IsEnabled() then return end
     local subject = SendMailSubjectEditBox:GetText()
-    if subject ~= "" and subject ~= written then return end -- the player typed their own
+    if subject ~= "" and subject ~= written then return end -- the player typed their own (or an item named it)
+
+    -- Blizzard names the mail after its first item, but only over an empty subject.
+    -- If our gold text is in the way, clear it and let Blizzard write the item name.
+    if HasAttachment() then
+        if written and subject == written then
+            written = nil
+            SendMailSubjectEditBox:SetText("")
+            SendMailFrame_Update()
+        end
+        return
+    end
 
     local copper = MoneyInputFrame_GetCopper(SendMailMoney) or 0
     local sendingGold = not SendMailSendMoneyButton or SendMailSendMoneyButton:GetChecked()
@@ -81,5 +100,9 @@ function Subject:OnLogin()
     -- Switching between sending gold and COD
     if SendMailRadioButton_OnClick then
         hooksecurefunc("SendMailRadioButton_OnClick", UpdateSubject)
+    end
+    -- Items dropped into or taken out of the attachment slots
+    if SendMailFrame_Update then
+        hooksecurefunc("SendMailFrame_Update", UpdateSubject)
     end
 end
