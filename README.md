@@ -31,6 +31,8 @@ and right-click to attach an item from your bags. Every feature can be turned of
   Postage you paid doesn't count against it.
 - **Gold subject:** send gold with an empty subject and it's filled in for you, like `25g 50s`.
   A subject you typed yourself is never replaced.
+- **Item subject:** mail with several items is named after all of them, like
+  `Linen Cloth (40), Copper Ore (5)`, or `Linen Cloth (40) + 3 more` when they don't fit.
 - **Block trades at the mailbox:** no trade window popping up over your mail.
   Trade blocking is turned back off when you leave, unless you had it on already.
 
@@ -55,6 +57,7 @@ Open the options with `/dmb`, or from **Esc → Options → AddOns → Dan's Mai
 | **Contacts button** | Alts, recent recipients, friends and guild next to the To: field |
 | **Gold collected** | Say how much gold you collected when you leave the mailbox |
 | **Gold subject** | Fill an empty subject with the gold you're sending |
+| **Item subject** | Name a mail with several items after all of them (`+ 3 more` when they don't fit) |
 | **Block trades at the mailbox** | Block trade requests while the mailbox is open |
 | **Defaults** | Turn everything back on |
 

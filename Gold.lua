@@ -2,6 +2,8 @@
 --   Gold tally    say how much gold you collected when you leave the mailbox
 --   Gold subject  sending gold with an empty subject writes the amount as the subject
 --                 (an attached item's name wins, as in Blizzard's own mail UI)
+--   Item subject  with several items attached, the subject names them all, or as
+--                 many as fit, then "+ 2 more" (Blizzard names only the first)
 local _, ns = ...
 
 ---------------------------------------------------------------------------
@@ -101,8 +103,93 @@ function Subject:OnLogin()
     if SendMailRadioButton_OnClick then
         hooksecurefunc("SendMailRadioButton_OnClick", UpdateSubject)
     end
-    -- Items dropped into or taken out of the attachment slots
+    -- Items dropped into or taken out of the attachment slots. The item subject
+    -- goes first so that, when it clears its text, the gold text can come back.
     if SendMailFrame_Update then
-        hooksecurefunc("SendMailFrame_Update", UpdateSubject)
+        hooksecurefunc("SendMailFrame_Update", function()
+            ns.UpdateItemSubject()
+            UpdateSubject()
+        end)
     end
+end
+
+---------------------------------------------------------------------------
+-- Item subject
+---------------------------------------------------------------------------
+local Items = ns.NewModule("itemSubject", {
+    label = "Item subject",
+    desc = "Mail with several items gets a subject naming them, like \"Linen Cloth (40), Copper Ore (20)\", or \"Linen Cloth (40) + 3 more\" when they don't all fit.",
+})
+
+local SUBJECT_LETTERS = 64 -- SendMailSubjectEditBox letters="64"
+local itemWritten -- the item subject we wrote last
+
+-- The attached items in slot order, stacks of the same item added together.
+local function AttachedItems()
+    local list, byName = {}, {}
+    for i = 1, ATTACHMENTS_MAX_SEND or 12 do
+        if HasSendMailItem(i) then
+            local name, itemID, _, count = GetSendMailItem(i)
+            if not name and itemID and C_Item and C_Item.GetItemNameByID then
+                name = C_Item.GetItemNameByID(itemID)
+            end
+            name = name or "Item"
+            local entry = byName[name]
+            if not entry then
+                entry = { name = name, count = 0 }
+                byName[name] = entry
+                list[#list + 1] = entry
+            end
+            entry.count = entry.count + math.max(count or 1, 1)
+        end
+    end
+    return list
+end
+
+local function ItemText(entry)
+    return entry.count > 1 and (entry.name .. " (" .. entry.count .. ")") or entry.name
+end
+
+-- "A (20), B (5)" while it fits in a subject, otherwise "A (20), B (5) + 3 more".
+-- The first item is always named, even if it has to be cut short.
+function ns.ItemSubjectText(list)
+    local all = {}
+    for i, entry in ipairs(list) do all[i] = ItemText(entry) end
+    local full = table.concat(all, ", ")
+    if #full <= SUBJECT_LETTERS then return full end
+
+    local shown = 1
+    for n = #all - 1, 2, -1 do
+        local text = table.concat(all, ", ", 1, n) .. " + " .. (#all - n) .. " more"
+        if #text <= SUBJECT_LETTERS then shown = n break end
+    end
+    local suffix = " + " .. (#all - shown) .. " more"
+    local head = table.concat(all, ", ", 1, shown)
+    if #head + #suffix > SUBJECT_LETTERS then
+        -- Only the first item is left: cut its name, dropping a letter split in half.
+        head = head:sub(1, SUBJECT_LETTERS - #suffix):gsub("[\192-\255][\128-\191]*$", "")
+    end
+    return head .. suffix
+end
+
+function ns.UpdateItemSubject()
+    if not Items:IsEnabled() then return end
+    local subject = SendMailSubjectEditBox:GetText()
+    local list = AttachedItems()
+
+    if #list == 0 then
+        -- Blizzard only clears its own one-item name; clear ours too.
+        if itemWritten and subject == itemWritten then SendMailSubjectEditBox:SetText("") end
+        itemWritten = nil
+        return
+    end
+
+    -- Only touch an empty subject, Blizzard's item name, or our own text.
+    local blizzard = SendMailFrame and SendMailFrame.previousItem
+    if subject ~= "" and subject ~= itemWritten and subject ~= blizzard then return end
+
+    local wanted = ns.ItemSubjectText(list)
+    if wanted ~= subject then SendMailSubjectEditBox:SetText(wanted) end
+    itemWritten = wanted
+    if SendMailFrame_CanSend then SendMailFrame_CanSend() end
 end

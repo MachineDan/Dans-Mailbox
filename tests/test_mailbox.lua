@@ -141,6 +141,10 @@ function SendMailFrame_SendMail() end
 ATTACHMENTS_MAX_SEND = 12
 local sendItems = {} -- [slot] = { name, count }
 function HasSendMailItem(i) return sendItems[i] ~= nil end
+function GetSendMailItem(i)
+    local it = sendItems[i]
+    if it then return it[1], it[3] or 1, nil, it[2], 1 end
+end
 SendMailFrame.previousItem = ""
 function SendMailFrame_Update()
     local itemCount, itemTitle = 0, nil
@@ -347,6 +351,64 @@ SendMailFrame_Update()
 moneyInput = 0
 SendMailSubjectEditBox.text = ""
 SendMailMoney.onValueChangedFunc()
+
+-- Several items name the mail ------------------------------------------------------------------
+local function Subject() return SendMailSubjectEditBox.text end
+sendItems[1] = { "Linen Cloth", 20 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (20)", "one item: its name, got " .. Subject())
+sendItems[2] = { "Linen Cloth", 20 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (40)", "stacks of one item add up, got " .. Subject())
+sendItems[3] = { "Copper Ore", 5 }
+sendItems[4] = { "Hearthstone", 1 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (40), Copper Ore (5), Hearthstone", "a few items: all named, got " .. Subject())
+sendItems[5] = { "Elixir of Lesser Agility", 5 }
+sendItems[6] = { "Heavy Leather", 10 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (40), Copper Ore (5), Hearthstone + 2 more", "too many to fit: + N more, got " .. Subject())
+Expect(#Subject() <= 64, "fits the 64-letter subject")
+for i = 2, 6 do sendItems[i] = nil end
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (20)", "items taken back: first name again, got " .. Subject())
+sendItems[1] = nil
+SendMailFrame_Update()
+Expect(Subject() == "", "all items gone: subject cleared, got " .. Subject())
+-- A long first name is cut, the count of the others stays
+local long = { { name = string.rep("Very Long Name ", 5), count = 1 }, { name = "B", count = 1 } }
+local text = ns.ItemSubjectText(long)
+Expect(#text <= 64 and text:find(" %+ 1 more$"), "long first name cut to fit: " .. text)
+-- A typed subject is never replaced
+SendMailSubjectEditBox.text = "For your alt"
+sendItems[1] = { "Linen Cloth", 20 }; sendItems[2] = { "Copper Ore", 5 }
+SendMailFrame_Update()
+Expect(Subject() == "For your alt", "typed subject kept with several items")
+sendItems[1], sendItems[2] = nil, nil
+SendMailFrame_Update()
+Expect(Subject() == "For your alt", "typed subject kept when items go")
+-- Gold, then items, then items gone: gold text returns
+SendMailSubjectEditBox.text = ""
+moneyInput = 10000
+SendMailMoney.onValueChangedFunc()
+sendItems[1] = { "Linen Cloth", 20 }; sendItems[2] = { "Copper Ore", 5 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (20), Copper Ore (5)", "items replace the gold subject, got " .. Subject())
+sendItems[1], sendItems[2] = nil, nil
+SendMailFrame_Update()
+Expect(Subject() == "1g", "items gone: gold subject back, got " .. Subject())
+-- Turned off: Blizzard's own first-item name
+db.itemSubject = false
+SendMailSubjectEditBox.text = ""
+moneyInput = 0
+SendMailMoney.onValueChangedFunc()
+sendItems[1] = { "Linen Cloth", 20 }; sendItems[2] = { "Copper Ore", 5 }
+SendMailFrame_Update()
+Expect(Subject() == "Linen Cloth (20)", "setting off: Blizzard names the first item only, got " .. Subject())
+sendItems[1], sendItems[2] = nil, nil
+SendMailFrame_Update()
+db.itemSubject = true
+SendMailSubjectEditBox.text = ""
 
 -- Gold tally and trades on leaving ---------------------------------------------------------------
 money = money + 300
