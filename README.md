@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/dans-mailbox-logo.webp" alt="Dan's Mailbox logo" width="320">
+</p>
+
 # Dan's Mailbox
 
 Mailbox helpers for WoW Forever: tick a few mails and take or return them all at once, and mail your alts in two clicks.
