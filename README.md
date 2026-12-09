@@ -81,7 +81,7 @@ All options are on by default.
 
 ## Compatibility
 
-Made for the WoW Forever (**1.60**) client.
+Made for the WoW Forever (**1.60**) client. No libraries.
 
 ## License
 
