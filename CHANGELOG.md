@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-09)
 
 First release of **Dan's Mailbox**: mailbox helpers for WoW Forever.
 
