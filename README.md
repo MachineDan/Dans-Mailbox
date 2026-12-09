@@ -75,9 +75,6 @@ All options are on by default.
 
 ## Good to know
 
-- **Coming from Postal?** Your alts from Postal's contact list are imported once, the first time you log in
-  with Dan's Mailbox. You can keep both installed, but turn off the Postal modules that do the same thing
-  (Select, Express, BlackBook, Rake, Wire, TradeBlock) so you don't get two of each button.
 - **Ticks follow the inbox position.** If mail arrives or leaves while you're ticking, the ticks are cleared
   instead of moving onto a different mail.
 - **Mail with a letter stays in your inbox** after its gold and items are taken.
